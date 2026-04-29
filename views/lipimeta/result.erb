@@ -1,0 +1,132 @@
+<%
+  r    = @result
+  rec  = @recommendation
+  cat  = rec && rec[:category]
+
+  ascvd10 = fmt_pct(r[:ascvd10])
+  ascvd30 = fmt_pct(r[:ascvd30])
+  cvd10   = fmt_pct(r[:cvd10])
+  cvd30   = fmt_pct(r[:cvd30])
+  hf10    = fmt_pct(r[:hf10])
+  hf30    = fmt_pct(r[:hf30])
+
+  has_10yr = ascvd10 || cvd10 || hf10
+  has_30yr = ascvd30 || cvd30 || hf30
+
+  errors = []
+  errors << 'Verifique se idade, colesterol total, HDL, PAS e eGFR estão dentro das faixas aceitas pelo modelo.' unless ascvd10
+  errors << 'O risco de insuficiência cardíaca requer IMC entre 18,5 e 39,9 kg/m².' unless hf10
+%>
+
+<div class="space-y-5">
+
+  <!-- PREVENT result -->
+  <div class="rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div class="bg-brand-blue text-white px-5 py-3">
+      <h3 class="font-semibold">Resultado <%= @model_label %></h3>
+      <p class="text-xs opacity-80">Estrato PREVENT: <strong><%= r[:risk_label] %></strong></p>
+    </div>
+
+    <% if has_10yr %>
+      <div class="p-5">
+        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Risco em 10 anos</p>
+        <table class="w-full text-sm">
+          <tbody class="divide-y divide-gray-50">
+            <% if ascvd10 %>
+              <tr class="py-2">
+                <td class="py-2 text-gray-600">ASCVD em 10 anos</td>
+                <td class="py-2 text-right font-bold text-brand-blue"><%= ascvd10 %></td>
+              </tr>
+            <% end %>
+            <% if cvd10 %>
+              <tr>
+                <td class="py-2 text-gray-600">DCV total em 10 anos</td>
+                <td class="py-2 text-right font-semibold text-gray-800"><%= cvd10 %></td>
+              </tr>
+            <% end %>
+            <% if hf10 %>
+              <tr>
+                <td class="py-2 text-gray-600">Insuf. cardíaca em 10 anos</td>
+                <td class="py-2 text-right font-semibold text-gray-800"><%= hf10 %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+
+        <% if has_30yr %>
+          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3 mt-5">Risco em 30 anos</p>
+          <table class="w-full text-sm">
+            <tbody class="divide-y divide-gray-50">
+              <% if ascvd30 %>
+                <tr>
+                  <td class="py-2 text-gray-600">ASCVD em 30 anos</td>
+                  <td class="py-2 text-right font-bold text-brand-blue"><%= ascvd30 %></td>
+                </tr>
+              <% end %>
+              <% if cvd30 %>
+                <tr>
+                  <td class="py-2 text-gray-600">DCV total em 30 anos</td>
+                  <td class="py-2 text-right font-semibold text-gray-800"><%= cvd30 %></td>
+                </tr>
+              <% end %>
+              <% if hf30 %>
+                <tr>
+                  <td class="py-2 text-gray-600">Insuf. cardíaca em 30 anos</td>
+                  <td class="py-2 text-right font-semibold text-gray-800"><%= hf30 %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="p-5 text-sm text-gray-400 italic">Resultado PREVENT indisponível — verifique os campos obrigatórios.</div>
+    <% end %>
+  </div>
+
+  <!-- Validation messages -->
+  <% unless errors.empty? %>
+    <div class="bg-red-50 border border-red-100 rounded-2xl p-4">
+      <p class="text-sm font-semibold text-red-600 mb-2">Revise os campos do PREVENT</p>
+      <% errors.each do |msg| %>
+        <p class="text-xs text-red-500 leading-relaxed"><%= msg %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- Therapy recommendation -->
+  <% if cat %>
+    <div class="rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div class="bg-brand-green text-white px-5 py-3">
+        <h3 class="font-semibold">Orientação terapêutica</h3>
+        <p class="text-xs opacity-80">Estrato: <strong><%= cat[:title] %></strong></p>
+      </div>
+      <div class="p-5 space-y-4">
+        <!-- LDL targets -->
+        <div class="flex flex-col gap-2">
+          <span class="inline-block bg-blue-50 text-brand-blue text-sm font-medium px-3 py-1.5 rounded-lg"><%= cat[:primary_target] %></span>
+          <span class="inline-block bg-gray-50 text-gray-700 text-sm font-medium px-3 py-1.5 rounded-lg"><%= cat[:reduction_target] %></span>
+          <span class="inline-block bg-gray-50 text-gray-700 text-sm font-medium px-3 py-1.5 rounded-lg"><%= cat[:non_hdl_target] %></span>
+        </div>
+
+        <div class="border-t border-gray-100 pt-3">
+          <p class="text-sm text-gray-700 leading-relaxed"><%= cat[:therapy_summary] %></p>
+        </div>
+
+        <div class="bg-gray-50 rounded-xl p-3">
+          <p class="text-xs text-gray-600 whitespace-pre-line leading-relaxed"><%= cat[:statin_summary] %></p>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Quando intensificar</p>
+          <p class="text-xs text-gray-600 leading-relaxed"><%= cat[:when_to_escalate] %></p>
+        </div>
+
+        <div class="border-t border-gray-100 pt-3">
+          <p class="text-xs text-gray-400 italic leading-relaxed"><%= rec[:rationale] %></p>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+</div>

@@ -1,0 +1,331 @@
+<% @page_title = 'LipiMeta — Risco Cardiovascular' %>
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-brand-blue flex items-center gap-2">❤️ LipiMeta</h1>
+  <p class="text-sm text-gray-500 mt-1">
+    Calculadora de risco cardiovascular AHA PREVENT 2023.
+    Fonte: Khan SS et al. <em>Circulation</em>. 2023;148(24):1982–2004.
+  </p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+  <!-- ── Left: form ──────────────────────────────────────────────────── -->
+  <div>
+    <form id="lipimeta-form"
+          hx-post="/lipimeta/calculate"
+          hx-target="#result-panel"
+          hx-indicator="#calc-spinner"
+          class="space-y-5">
+
+      <!-- Model + Sex -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
+        <h2 class="text-base font-semibold text-brand-blue">Modelo e sexo biológico</h2>
+
+        <div>
+          <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Modelo</p>
+          <div class="flex gap-2">
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="model" value="base" checked class="sr-only peer">
+              <span class="block text-center py-2 rounded-lg border border-gray-200 text-sm
+                           peer-checked:border-brand-blue peer-checked:bg-blue-50 peer-checked:font-semibold peer-checked:text-brand-blue
+                           hover:bg-gray-50 transition-colors">Base</span>
+            </label>
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="model" value="full" class="sr-only peer">
+              <span class="block text-center py-2 rounded-lg border border-gray-200 text-sm
+                           peer-checked:border-brand-blue peer-checked:bg-blue-50 peer-checked:font-semibold peer-checked:text-brand-blue
+                           hover:bg-gray-50 transition-colors">Full</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Sexo biológico</p>
+          <div class="flex gap-2">
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="sex" value="female" checked class="sr-only peer">
+              <span class="block text-center py-2 rounded-lg border border-gray-200 text-sm
+                           peer-checked:border-brand-blue peer-checked:bg-blue-50 peer-checked:font-semibold peer-checked:text-brand-blue
+                           hover:bg-gray-50 transition-colors">Feminino</span>
+            </label>
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="sex" value="male" class="sr-only peer">
+              <span class="block text-center py-2 rounded-lg border border-gray-200 text-sm
+                           peer-checked:border-brand-blue peer-checked:bg-blue-50 peer-checked:font-semibold peer-checked:text-brand-blue
+                           hover:bg-gray-50 transition-colors">Masculino</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core inputs -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+        <h2 class="text-base font-semibold text-brand-blue">Variáveis clínicas</h2>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1">Idade (30–79 anos)</label>
+          <input type="text" inputmode="decimal" name="age"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1">Colesterol total (130–320 mg/dL)</label>
+          <input type="text" inputmode="decimal" name="tc"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1">HDL-c (20–100 mg/dL)</label>
+          <input type="text" inputmode="decimal" name="hdl"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1">PAS sistólica (90–200 mmHg)</label>
+          <input type="text" inputmode="decimal" name="sbp"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+        </div>
+      </div>
+
+      <!-- IMC -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold text-brand-blue">IMC</h2>
+          <div class="flex gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="bmi_mode" value="calc" checked class="sr-only peer">
+              <span class="text-xs px-3 py-1 rounded-full border cursor-pointer
+                           peer-checked:bg-brand-blue peer-checked:text-white peer-checked:border-brand-blue
+                           border-gray-200 hover:bg-gray-50 transition-colors">Calcular</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="bmi_mode" value="manual" class="sr-only peer">
+              <span class="text-xs px-3 py-1 rounded-full border cursor-pointer
+                           peer-checked:bg-brand-blue peer-checked:text-white peer-checked:border-brand-blue
+                           border-gray-200 hover:bg-gray-50 transition-colors">Manual</span>
+            </label>
+          </div>
+        </div>
+        <div id="bmi-calc-fields" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Peso (kg, &gt; 0)</label>
+            <input type="text" inputmode="decimal" name="weight"
+                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Altura (m, &gt; 0) — ex.: 1,72</label>
+            <input type="text" inputmode="decimal" name="height"
+                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+          </div>
+        </div>
+        <div id="bmi-manual-field" class="hidden">
+          <label class="block text-xs font-medium text-gray-500 mb-1">IMC manual (18,5–39,9 kg/m²)</label>
+          <input type="text" inputmode="decimal" name="bmi"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+        </div>
+      </div>
+
+      <!-- eGFR -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold text-brand-blue">eGFR / Taxa de filtração</h2>
+          <div class="flex gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="egfr_mode" value="calc" checked class="sr-only peer">
+              <span class="text-xs px-3 py-1 rounded-full border cursor-pointer
+                           peer-checked:bg-brand-blue peer-checked:text-white peer-checked:border-brand-blue
+                           border-gray-200 hover:bg-gray-50 transition-colors">Calcular</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="egfr_mode" value="manual" class="sr-only peer">
+              <span class="text-xs px-3 py-1 rounded-full border cursor-pointer
+                           peer-checked:bg-brand-blue peer-checked:text-white peer-checked:border-brand-blue
+                           border-gray-200 hover:bg-gray-50 transition-colors">Manual</span>
+            </label>
+          </div>
+        </div>
+        <div id="egfr-calc-fields" class="space-y-2">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Creatinina sérica (mg/dL, &gt; 0)</label>
+            <input type="text" inputmode="decimal" name="creatinine"
+                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+          </div>
+          <p class="text-xs text-gray-400">Fórmula CKD-EPI 2021 sem raça. Usa a idade e sexo informados acima.</p>
+        </div>
+        <div id="egfr-manual-field" class="hidden">
+          <label class="block text-xs font-medium text-gray-500 mb-1">eGFR manual (&gt; 0 mL/min/1,73m²)</label>
+          <input type="text" inputmode="decimal" name="egfr"
+                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+        </div>
+      </div>
+
+      <!-- Boolean switches -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+        <h2 class="text-base font-semibold text-brand-blue">Fatores clínicos</h2>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="dm" value="1" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+          <div>
+            <p class="text-sm font-medium text-gray-700">Diabetes mellitus</p>
+            <p class="text-xs text-gray-400">Marque se o paciente tem diabetes.</p>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="smoking" value="1" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+          <div>
+            <p class="text-sm font-medium text-gray-700">Tabagismo atual</p>
+            <p class="text-xs text-gray-400">Marque para fumante ativo.</p>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="bptreat" value="1" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+          <div>
+            <p class="text-sm font-medium text-gray-700">Tratamento anti-hipertensivo</p>
+            <p class="text-xs text-gray-400">Uso atual de anti-hipertensivo.</p>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="statin" value="1" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+          <div>
+            <p class="text-sm font-medium text-gray-700">Uso de estatina</p>
+            <p class="text-xs text-gray-400">Marque se já faz uso regular.</p>
+          </div>
+        </label>
+      </div>
+
+      <!-- PREVENT Full optional -->
+      <div id="full-fields" class="hidden bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
+        <h2 class="text-base font-semibold text-brand-blue">Variáveis adicionais (PREVENT Full)</h2>
+        <p class="text-xs text-gray-400">UACR = Albumina/Creatinina urinária · HbA1c = hemoglobina glicosilada · SDI = Social Deprivation Index (1–10)</p>
+
+        <div>
+          <label class="flex items-center gap-2 text-sm cursor-pointer mb-2">
+            <input type="checkbox" name="use_uacr" value="1" id="toggle-uacr"
+                   class="rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+            <span class="font-medium text-gray-700">Incluir UACR</span>
+          </label>
+          <div id="uacr-field" class="hidden">
+            <label class="block text-xs font-medium text-gray-500 mb-1">UACR (&ge;0 mg/g)</label>
+            <input type="text" inputmode="decimal" name="uacr"
+                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="flex items-center gap-2 text-sm cursor-pointer mb-2">
+            <input type="checkbox" name="use_hba1c" value="1" id="toggle-hba1c"
+                   class="rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+            <span class="font-medium text-gray-700">Incluir HbA1c</span>
+          </label>
+          <div id="hba1c-field" class="hidden">
+            <label class="block text-xs font-medium text-gray-500 mb-1">HbA1c (&gt; 0 %)</label>
+            <input type="text" inputmode="decimal" name="hba1c"
+                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="flex items-center gap-2 text-sm cursor-pointer mb-2">
+            <input type="checkbox" name="use_sdi" value="1" id="toggle-sdi"
+                   class="rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+            <span class="font-medium text-gray-700">Incluir SDI</span>
+          </label>
+          <div id="sdi-field" class="hidden">
+            <label class="block text-xs font-medium text-gray-500 mb-1">SDI (1–10, inteiro)</label>
+            <input type="text" inputmode="numeric" name="sdi"
+                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white">
+          </div>
+        </div>
+      </div>
+
+      <!-- Reclassifiers -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+        <h2 class="text-base font-semibold text-brand-blue">Reclassificadores da diretriz</h2>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="has_aggravating" value="1" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+          <div>
+            <p class="text-sm font-medium text-gray-700">Fator agravante de risco</p>
+            <p class="text-xs text-gray-400">Use quando houver agravantes clínicos que elevam a categoria final.</p>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="has_high" value="1" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+          <div>
+            <p class="text-sm font-medium text-gray-700">Condição de alto risco</p>
+            <p class="text-xs text-gray-400">Ex.: LDL-c &ge; 190 mg/dL ou outro critério clínico de alto risco.</p>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="has_very_high" value="1" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+          <div>
+            <p class="text-sm font-medium text-gray-700">Condição de muito alto risco</p>
+            <p class="text-xs text-gray-400">Ex.: doença aterosclerótica estabelecida ou equivalente.</p>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="has_extreme" value="1" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+          <div>
+            <p class="text-sm font-medium text-gray-700">Condição de risco extremo</p>
+            <p class="text-xs text-gray-400">Ex.: múltiplos eventos maiores ou combinação que preencha risco extremo.</p>
+          </div>
+        </label>
+      </div>
+
+      <button type="submit"
+              class="w-full bg-brand-blue text-white font-semibold py-3 rounded-xl
+                     hover:bg-opacity-90 transition-colors flex items-center justify-center gap-2">
+        <span id="calc-spinner" class="htmx-indicator text-lg">⏳</span>
+        Calcular risco
+      </button>
+
+    </form>
+  </div>
+
+  <!-- ── Right: result panel ─────────────────────────────────────────── -->
+  <div>
+    <div id="result-panel"
+         class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 min-h-64
+                flex items-center justify-center text-gray-300 text-sm text-center sticky top-6">
+      <div>
+        <p class="text-4xl mb-3">❤️</p>
+        <p>Preencha os dados e clique em <strong class="text-gray-400">Calcular risco</strong>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-8 text-xs text-gray-400 border-t border-gray-100 pt-4 leading-relaxed">
+  <strong class="text-gray-500">Aviso:</strong>
+  Esta ferramenta é apenas referência para apoio à decisão clínica. Decisões terapêuticas devem ser feitas por profissional de saúde qualificado, considerando o quadro clínico completo do paciente.
+  Desenvolvida por Paulo Pellin com auxílio de IA. Versão web por juninho.dev.
+</div>
+
+<script>
+  // Model toggle
+  document.querySelectorAll('[name="model"]').forEach(function(r) {
+    r.addEventListener('change', function() {
+      var isFull = document.querySelector('[name="model"][value="full"]').checked;
+      document.getElementById('full-fields').classList.toggle('hidden', !isFull);
+    });
+  });
+
+  // BMI mode toggle
+  document.querySelectorAll('[name="bmi_mode"]').forEach(function(r) {
+    r.addEventListener('change', function() {
+      var manual = document.querySelector('[name="bmi_mode"][value="manual"]').checked;
+      document.getElementById('bmi-calc-fields').classList.toggle('hidden', manual);
+      document.getElementById('bmi-manual-field').classList.toggle('hidden', !manual);
+    });
+  });
+
+  // eGFR mode toggle
+  document.querySelectorAll('[name="egfr_mode"]').forEach(function(r) {
+    r.addEventListener('change', function() {
+      var manual = document.querySelector('[name="egfr_mode"][value="manual"]').checked;
+      document.getElementById('egfr-calc-fields').classList.toggle('hidden', manual);
+      document.getElementById('egfr-manual-field').classList.toggle('hidden', !manual);
+    });
+  });
+
+  // Optional Full fields
+  document.getElementById('toggle-uacr').addEventListener('change',  function() { document.getElementById('uacr-field').classList.toggle('hidden',  !this.checked); });
+  document.getElementById('toggle-hba1c').addEventListener('change', function() { document.getElementById('hba1c-field').classList.toggle('hidden', !this.checked); });
+  document.getElementById('toggle-sdi').addEventListener('change',   function() { document.getElementById('sdi-field').classList.toggle('hidden',   !this.checked); });
+</script>

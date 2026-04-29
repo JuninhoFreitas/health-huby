@@ -12,9 +12,11 @@
 
 require_relative 'app'
 require_relative 'modules/preglac/preglac_app'
+require_relative 'modules/lipimeta/lipimeta_app'
 
 # Mount modules at their path prefixes
-map('/preglac') { run PregLacApp }
+map('/preglac')  { run PregLacApp }
+map('/lipimeta') { run LipiMetaApp }
 
 # Home + health-check live at root
 map('/')        { run HealthHubApp }
