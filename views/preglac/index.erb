@@ -1,0 +1,71 @@
+<% @page_title = 'PregLac — Medication Safety' %>
+
+<!-- Page header -->
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-brand-blue flex items-center gap-2">
+    💊 PregLac <span class="text-sm font-normal text-gray-400 ml-1">Lite</span>
+  </h1>
+  <p class="text-sm text-gray-500 mt-1">
+    Medication safety reference for pregnancy and lactation.
+    Source: Weiner &amp; Mason, <em>Drugs for Pregnant and Lactating Women</em>, 3rd ed. (2018).
+  </p>
+</div>
+
+<!-- Two-column layout: left = search + results list, right = detail panel -->
+<div class="flex flex-col lg:flex-row gap-6">
+
+  <!-- ── Left panel: search + results list ──────────────────────────── -->
+  <div class="lg:w-2/5 flex flex-col gap-3">
+
+    <!-- Search input -->
+    <div class="relative">
+      <input
+        id="search-input"
+        type="search"
+        name="q"
+        placeholder="Search medications…"
+        autocomplete="off"
+        class="w-full border border-gray-300 rounded-xl px-4 py-3 pr-10 text-sm
+               focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent
+               bg-white shadow-sm"
+        hx-get="/preglac/search"
+        hx-trigger="input changed delay:300ms, search"
+        hx-target="#results-list"
+        hx-indicator="#search-spinner"
+      >
+      <!-- Spinner shown during HTMX request -->
+      <span id="search-spinner"
+            class="htmx-indicator absolute right-3 top-1/2 -translate-y-1/2 text-brand-blue text-lg">
+        ⏳
+      </span>
+    </div>
+
+    <!-- Results list — populated by HTMX, seeded with first 30 on page load -->
+    <ul id="results-list"
+        class="bg-white rounded-xl border border-gray-100 shadow-sm divide-y divide-gray-50 overflow-hidden">
+      <%= erb :'preglac/results', layout: false, locals: { medications: @initial_results } %>
+    </ul>
+
+  </div>
+
+  <!-- ── Right panel: medication detail ─────────────────────────────── -->
+  <div class="lg:flex-1">
+    <div id="medication-detail"
+         class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 min-h-48
+                flex items-center justify-center text-gray-300 text-sm text-center">
+      <div>
+        <p class="text-4xl mb-3">💊</p>
+        <p>Select a medication to view its safety summary.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Disclaimer -->
+<div class="mt-8 text-xs text-gray-400 border-t border-gray-100 pt-4 leading-relaxed">
+  <strong class="text-gray-500">Disclaimer:</strong>
+  This tool provides reference summaries only. Clinical decisions must be made by a qualified
+  healthcare professional who considers the individual patient's full clinical picture.
+  The authors and Health Hub accept no liability for clinical outcomes.
+</div>

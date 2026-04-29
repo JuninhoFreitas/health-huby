@@ -1,0 +1,30 @@
+<% @page_title = 'Home' %>
+
+<div class="mt-8 mb-12 text-center">
+  <h1 class="text-3xl font-bold text-brand-blue mb-2">Health Hub</h1>
+  <p class="text-gray-600 max-w-xl mx-auto">
+    Evidence-based clinical reference tools. Select a module below.
+  </p>
+</div>
+
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  <% @modules.each do |mod| %>
+    <a href="<%= mod[:path] %>"
+       class="group block bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md hover:border-brand-blue transition-all duration-150">
+      <div class="text-4xl mb-3"><%= mod[:icon] %></div>
+      <h2 class="text-lg font-semibold text-brand-blue group-hover:underline mb-1">
+        <%= mod[:name] %>
+      </h2>
+      <p class="text-sm text-gray-500 leading-relaxed"><%= mod[:description] %></p>
+    </a>
+  <% end %>
+
+  <!-- Placeholder card hinting at future modules -->
+  <div class="block bg-white rounded-2xl border border-dashed border-gray-200 p-6 opacity-50 cursor-default">
+    <div class="text-4xl mb-3">➕</div>
+    <h2 class="text-lg font-semibold text-gray-400 mb-1">More coming</h2>
+    <p class="text-sm text-gray-400 leading-relaxed">
+      Additional calculators and references will appear here as new modules are added.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= defined?(@page_title) ? "#{@page_title} — Health Hub" : "Health Hub" %></title>
+
+  <!-- Tailwind CSS — play CDN (no build step required) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue:   '#1E5A7A',
+              green:  '#4C6A5E',
+              rust:   '#B56A3B',
+              cream:  '#F7F2EA',
+              dark:   '#1D1B1A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- HTMX — enables server-driven dynamic updates without writing JavaScript -->
+  <script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
+
+  <style>
+    /* Smooth HTMX transitions */
+    .htmx-indicator { opacity: 0; transition: opacity 200ms ease-in; }
+    .htmx-request .htmx-indicator,
+    .htmx-request.htmx-indicator { opacity: 1; }
+
+    /* Scrollable result list */
+    #results-list { max-height: 60vh; overflow-y: auto; }
+
+    /* Formatted medication summary — preserve newlines from DB */
+    .medication-summary { white-space: pre-wrap; }
+  </style>
+</head>
+
+<body class="h-full bg-brand-cream text-brand-dark flex flex-col">
+
+  <!-- Navigation bar -->
+  <nav class="bg-brand-blue text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2 font-semibold text-lg tracking-tight hover:opacity-80 transition-opacity">
+        <span class="text-2xl">🏥</span>
+        <span>Health Hub</span>
+      </a>
+
+      <!-- Module links -->
+      <div class="flex items-center gap-4 text-sm">
+        <% HealthHubApp::MODULES.each do |mod| %>
+          <a href="<%= mod[:path] %>" class="hover:underline opacity-90 hover:opacity-100 transition-opacity">
+            <%= mod[:icon] %> <%= mod[:name] %>
+          </a>
+        <% end %>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="flex-1 max-w-5xl mx-auto w-full px-4 py-6">
+    <%= yield %>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-200 bg-white text-xs text-gray-500 py-3 px-4 text-center">
+    Health Hub — clinical decision support tools for healthcare professionals.
+    Always apply professional clinical judgement. Content is for reference only.
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Android/Gradle build artifacts — not needed in the Ruby web image
+.gradle/
+app/
+build/
+gradlew
+gradlew.bat
+gradle/
+build.gradle.kts
+settings.gradle.kts
+gradle.properties
+
+# Git & editor metadata
+.git/
+.gitignore
+*.md
+
+# Dev-only SQLite data (Docker uses a named volume instead)
+db/data/
+
+# Ruby development artifacts
+.bundle/
+log/
+tmp/
+
+# macOS junk
+.DS_Store

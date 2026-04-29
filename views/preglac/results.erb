@@ -1,0 +1,44 @@
+<%
+  # This partial is rendered both:
+  #   - On initial page load (locals: { medications: @initial_results })
+  #   - By HTMX on every search keystroke (instance variable @medications)
+  meds = defined?(medications) ? medications : @medications
+%>
+
+<% if meds.nil? || meds.empty? %>
+  <li class="px-4 py-6 text-center text-sm text-gray-400">No medications found.</li>
+<% else %>
+  <% meds.each do |med| %>
+    <li>
+      <button
+        class="w-full text-left px-4 py-3 text-sm hover:bg-brand-cream transition-colors
+               flex items-start gap-3 group"
+        hx-get="/preglac/medication/<%= med['id'] %>"
+        hx-target="#medication-detail"
+        hx-indicator="#medication-detail"
+      >
+        <!-- Medication name -->
+        <span class="flex-1 font-medium text-brand-dark group-hover:text-brand-blue transition-colors leading-snug">
+          <%= med['display_name'] %>
+          <% if med['disambiguation_text'] %>
+            <span class="text-xs font-normal text-gray-400 ml-1">(<%= med['disambiguation_text'] %>)</span>
+          <% end %>
+        </span>
+
+        <!-- Category badges -->
+        <span class="flex flex-col gap-1 items-end shrink-0">
+          <% if med['pregnancy_category'] %>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-brand-blue font-medium whitespace-nowrap">
+              P: <%= med['pregnancy_category'] %>
+            </span>
+          <% end %>
+          <% if med['lactation_category'] %>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-green-50 text-brand-green font-medium whitespace-nowrap">
+              L: <%= med['lactation_category'] %>
+            </span>
+          <% end %>
+        </span>
+      </button>
+    </li>
+  <% end %>
+<% end %>

@@ -1,0 +1,43 @@
+<%
+  med = @medication
+  name       = med['display_name'] || med['name']
+  preg_cat   = med['pregnancy_category']
+  lac_cat    = med['lactation_category']
+  summary    = med['summary']
+  disam      = med['disambiguation_text']
+%>
+
+<div class="p-6">
+  <!-- Medication name -->
+  <h2 class="text-xl font-bold text-brand-blue mb-1 leading-tight"><%= name %></h2>
+  <% if disam %>
+    <p class="text-xs text-gray-400 mb-3"><%= disam %></p>
+  <% end %>
+
+  <!-- Safety category badges -->
+  <div class="flex flex-wrap gap-2 mb-5">
+    <% if preg_cat %>
+      <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 text-brand-blue text-sm font-semibold">
+        🤰 Pregnancy: <span class="font-bold ml-0.5"><%= preg_cat %></span>
+      </span>
+    <% end %>
+    <% if lac_cat %>
+      <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-50 text-brand-green text-sm font-semibold">
+        🍼 Lactation: <span class="font-bold ml-0.5"><%= lac_cat %></span>
+      </span>
+    <% end %>
+    <% if preg_cat.nil? && lac_cat.nil? %>
+      <span class="text-sm text-gray-400">No category data available.</span>
+    <% end %>
+  </div>
+
+  <!-- Summary text -->
+  <div class="border-t border-gray-100 pt-4">
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">Summary</h3>
+    <% if summary && !summary.strip.empty? %>
+      <p class="text-sm text-brand-dark leading-relaxed medication-summary"><%= summary %></p>
+    <% else %>
+      <p class="text-sm text-gray-400 italic">No summary available for this medication.</p>
+    <% end %>
+  </div>
+</div>

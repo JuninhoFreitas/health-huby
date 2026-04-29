@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    ports:
+      - "4567:4567"
+    environment:
+      RACK_ENV: production
+      # Volume mounted inside /app/db/data — already chowned to app:app in the image,
+      # so Docker copies those permissions to the named volume on first run.
+      DB_PATH: /app/db/data/health_hub.db
+    volumes:
+      # Named volume for SQLite persistence — survives container restarts and rebuilds.
+      - db_data:/app/db/data
+    restart: unless-stopped
+    # Resource limits — this is a lightweight reference app
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+volumes:
+  # Docker manages this volume (mounted at /app/db/data inside container).
+  # To wipe and re-seed: docker compose down -v && docker compose up
+  db_data:

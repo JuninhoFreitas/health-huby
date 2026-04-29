@@ -8,3 +8,13 @@
 .DS_Store
 /app/build
 
+# Ruby / Bundler
+/.bundle
+/vendor/bundle
+
+# SQLite database (seeded at runtime, not stored in git)
+/db/data/
+
+# Puma temp files
+/tmp/
+
