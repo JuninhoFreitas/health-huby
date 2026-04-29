@@ -1,0 +1,78 @@
+<% @page_title = 'DosePed — Calculadora Pediátrica' %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-brand-blue">👶 DosePed</h1>
+    <p class="text-gray-600 mt-1">Calculadora de doses pediátricas por peso corporal</p>
+  </div>
+
+  <form id="doseped-form"
+        hx-post="/doseped/calculate"
+        hx-target="#result-panel"
+        hx-indicator="#calc-spinner"
+        class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+      <div>
+        <label for="peso" class="block text-sm font-medium text-gray-700 mb-1">Peso (kg)</label>
+        <input type="text" id="peso" name="peso" inputmode="decimal"
+               placeholder="ex: 10"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue">
+      </div>
+
+      <div>
+        <label for="dose" class="block text-sm font-medium text-gray-700 mb-1">Dose (mg/kg/dia)</label>
+        <input type="text" id="dose" name="dose" inputmode="decimal"
+               placeholder="ex: 50"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue">
+      </div>
+
+      <div>
+        <label for="conc" class="block text-sm font-medium text-gray-700 mb-1">Concentração (mg/mL)</label>
+        <input type="text" id="conc" name="conc" inputmode="decimal"
+               placeholder="ex: 25"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue">
+      </div>
+
+      <div>
+        <label for="freq" class="block text-sm font-medium text-gray-700 mb-1">Vezes ao dia <span class="text-gray-400">(padrão: 1)</span></label>
+        <input type="text" id="freq" name="freq" inputmode="decimal"
+               placeholder="ex: 3"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue">
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="dias" class="block text-sm font-medium text-gray-700 mb-1">Dias de tratamento <span class="text-gray-400">(padrão: 1)</span></label>
+        <input type="text" id="dias" name="dias" inputmode="decimal"
+               placeholder="ex: 7"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue">
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit"
+              class="bg-brand-blue text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-blue-800 transition-colors">
+        Calcular
+      </button>
+      <span id="calc-spinner" class="htmx-indicator text-sm text-gray-400">Calculando...</span>
+      <button type="reset"
+              onclick="document.getElementById('result-panel').innerHTML=''"
+              class="text-sm text-gray-500 hover:text-gray-700 underline">
+        Limpar campos
+      </button>
+    </div>
+  </form>
+
+  <div id="result-panel"></div>
+
+  <p class="text-xs text-gray-400 leading-relaxed">
+    Este aplicativo é apenas uma ferramenta de apoio ao cálculo de doses pediátricas.
+    A validação final deve ser realizada por profissional de saúde habilitado.
+    Não substitui a avaliação clínica individual.
+  </p>
+
+  <p class="text-xs text-gray-400">
+    Aplicativo desenvolvido por Paulo Pellin com auxílio de IA.
+  </p>
+</div>

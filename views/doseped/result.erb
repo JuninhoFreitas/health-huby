@@ -1,0 +1,37 @@
+<% if @error %>
+  <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
+    <%= @error %>
+  </div>
+<% else %>
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+    <h2 class="text-lg font-semibold text-brand-blue">Resultado</h2>
+
+    <table class="w-full text-sm">
+      <tbody class="divide-y divide-gray-100">
+        <tr class="py-2">
+          <td class="py-2 text-gray-600">Dose diária total</td>
+          <td class="py-2 font-medium text-right"><%= '%.2f' % @total_mg_dia %> mg/dia</td>
+        </tr>
+        <tr>
+          <td class="py-2 text-gray-600">Volume diário total</td>
+          <td class="py-2 font-medium text-right"><%= '%.2f' % @total_ml_dia %> mL/dia</td>
+        </tr>
+        <tr>
+          <td class="py-2 text-gray-600">Volume por dose</td>
+          <td class="py-2 font-medium text-right"><%= '%.2f' % @ml_por_dose %> mL/dose</td>
+        </tr>
+        <tr>
+          <td class="py-2 text-gray-600">Volume total do tratamento</td>
+          <td class="py-2 font-medium text-right"><%= '%.2f' % @total_ml_trat %> mL</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="bg-brand-cream rounded-xl px-4 py-3 text-sm text-gray-700">
+      <p class="font-medium text-gray-800 mb-1">Posologia sugerida</p>
+      Tomar <strong><%= '%.2f' % @ml_por_dose %> mL</strong>, por via oral,
+      <strong><%= @freq_txt %></strong>
+      durante <strong><%= @dias_txt %> <%= @dias_txt == 1 ? 'dia' : 'dias' %></strong>.
+    </div>
+  </div>
+<% end %>
